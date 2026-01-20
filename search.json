@@ -1,0 +1,92 @@
+[
+  {
+    "objectID": "core.html",
+    "href": "core.html",
+    "title": "core",
+    "section": "",
+    "text": "c = Chat('claude-sonnet-4-5-20250929'); c\n\n&lt;lisette.core.Chat at 0x7184fa644740&gt;\nc('hi')\n\nHello! How can I help you today?\n\n\nid: chatcmpl-e5cd885b-954b-4d8e-a7f5-b15bc7d12fcd\nmodel: claude-sonnet-4-5-20250929\nfinish_reason: stop\nusage: Usage(completion_tokens=12, prompt_tokens=8, total_tokens=20, completion_tokens_details=None, prompt_tokens_details=PromptTokensDetailsWrapper(audio_tokens=None, cached_tokens=0, text_tokens=None, image_tokens=None, cache_creation_tokens=0, cache_creation_token_details=CacheCreationTokenDetails(ephemeral_5m_input_tokens=0, ephemeral_1h_input_tokens=0)), cache_creation_input_tokens=0, cache_read_input_tokens=0)\nc('Tell me how to rsync without including permissions')\n\nTo rsync without including permissions, use the --no-perms (or --no-p) option:\nrsync -av --no-perms source/ destination/\nOr you can omit the -p flag if you’re building your options manually:\nrsync -rltvD source/ destination/\nCommon options: - --no-perms - Don’t preserve permissions - --no-owner - Don’t preserve owner - --no-group - Don’t preserve group - --no-times - Don’t preserve modification times\nExample combinations:\n# Copy files without preserving permissions\nrsync -av --no-perms --no-owner --no-group source/ destination/\n\n# Or use --archive but exclude what you don't want\nrsync --archive --no-perms source/ destination/\nNote: The -a (archive) flag includes -p (permissions) by default, so you need to explicitly disable it with --no-perms if using -a.\n\n\nid: chatcmpl-55f4195d-69e2-4816-b355-eda5ca87dbe9\nmodel: claude-sonnet-4-5-20250929\nfinish_reason: stop\nusage: Usage(completion_tokens=252, prompt_tokens=32, total_tokens=284, completion_tokens_details=None, prompt_tokens_details=PromptTokensDetailsWrapper(audio_tokens=None, cached_tokens=0, text_tokens=None, image_tokens=None, cache_creation_tokens=0, cache_creation_token_details=CacheCreationTokenDetails(ephemeral_5m_input_tokens=0, ephemeral_1h_input_tokens=0)), cache_creation_input_tokens=0, cache_read_input_tokens=0)\nc.print_hist()\n\n{'role': 'user', 'content': 'hi'}\n\nMessage(content='Hello! How can I help you today?', role='assistant', tool_calls=None, function_call=None, provider_specific_fields={'citations': None, 'thinking_blocks': None})\n\n{'role': 'user', 'content': 'Tell me how to rsync without including permissions'}\n\nMessage(content=\"To rsync without including permissions, use the `--no-perms` (or `--no-p`) option:\\n\\n```bash\\nrsync -av --no-perms source/ destination/\\n```\\n\\nOr you can omit the `-p` flag if you're building your options manually:\\n\\n```bash\\nrsync -rltvD source/ destination/\\n```\\n\\n**Common options:**\\n- `--no-perms` - Don't preserve permissions\\n- `--no-owner` - Don't preserve owner\\n- `--no-group` - Don't preserve group\\n- `--no-times` - Don't preserve modification times\\n\\n**Example combinations:**\\n\\n```bash\\n# Copy files without preserving permissions\\nrsync -av --no-perms --no-owner --no-group source/ destination/\\n\\n# Or use --archive but exclude what you don't want\\nrsync --archive --no-perms source/ destination/\\n```\\n\\n**Note:** The `-a` (archive) flag includes `-p` (permissions) by default, so you need to explicitly disable it with `--no-perms` if using `-a`.\", role='assistant', tool_calls=None, function_call=None, provider_specific_fields={'citations': None, 'thinking_blocks': None})\nChat??\n\nclass Chat:\n    def __init__(\n        self,\n        model:str,                # LiteLLM compatible model name \n        sp='',                    # System prompt\n        temp=0,                   # Temperature\n        search=False,             # Search (l,m,h), if model supports it\n        tools:list=None,          # Add tools\n        hist:list=None,           # Chat history\n        ns:Optional[dict]=None,   # Custom namespace for tool calling \n        cache=False,              # Anthropic prompt caching\n        cache_idxs:list=[-1],     # Anthropic cache breakpoint idxs, use `0` for sys prompt if provided\n        ttl=None,                 # Anthropic prompt caching ttl\n        api_base=None,            # API base URL for custom providers\n        api_key=None,             # API key for custom providers\n    ):\n        \"LiteLLM chat client.\"\n        self.model = model\n        hist,tools = mk_msgs(hist,cache,cache_idxs,ttl),listify(tools)\n        if ns is None and tools: ns = mk_ns(tools)\n        elif ns is None: ns = globals()\n        self.tool_schemas = [lite_mk_func(t) for t in tools] if tools else None\n        store_attr()\n\n    def _prep_msg(self, msg=None, prefill=None):\n        \"Prepare the messages list for the API call\"\n        sp = [{\"role\": \"system\", \"content\": self.sp}] if self.sp else []\n        if sp:\n            if 0 in self.cache_idxs: sp[0] = _add_cache_control(sp[0])\n            cache_idxs = L(self.cache_idxs).filter().map(lambda o: o-1 if o&gt;0 else o)\n        else:\n            cache_idxs = self.cache_idxs\n        if msg: self.hist = mk_msgs(self.hist+[msg], self.cache and 'claude' in self.model, cache_idxs, self.ttl)\n        pf = [{\"role\":\"assistant\",\"content\":prefill}] if prefill else []\n        return sp + self.hist + pf\nFile: /usr/local/lib/python3.12/site-packages/lisette/core.py\nChat.print_hist??\n\n@patch\ndef print_hist(self:Chat):\n    \"Print each message on a different line\"\n    for r in self.hist: print(r, end='\\n\\n')\nFile: /usr/local/lib/python3.12/site-packages/lisette/core.py\nwhat mean self:Chat?",
+    "crumbs": [
+      "core"
+    ]
+  },
+  {
+    "objectID": "core.html#for-the-current-repository-bash_buddy",
+    "href": "core.html#for-the-current-repository-bash_buddy",
+    "title": "core",
+    "section": "For the current repository (bash_buddy):",
+    "text": "For the current repository (bash_buddy):\n# 1. Rename your current branch (if needed)\ngit branch -m old-name new-name\n\n# Or if you're on the branch you want to rename:\ngit branch -m new-name\n\n# 2. Push and set upstream\ngit push -u origin new-name\n\n# 3. Change default on GitHub/GitLab (via web UI or CLI)\n# Then optionally delete the old branch:\ngit push origin --delete old-name",
+    "crumbs": [
+      "core"
+    ]
+  },
+  {
+    "objectID": "core.html#for-all-new-repositories-you-create",
+    "href": "core.html#for-all-new-repositories-you-create",
+    "title": "core",
+    "section": "For all NEW repositories you create:",
+    "text": "For all NEW repositories you create:\ngit config --global init.defaultBranch main",
+    "crumbs": [
+      "core"
+    ]
+  },
+  {
+    "objectID": "core.html#using-github-cli-if-available",
+    "href": "core.html#using-github-cli-if-available",
+    "title": "core",
+    "section": "Using GitHub CLI (if available):",
+    "text": "Using GitHub CLI (if available):\ngh repo edit --default-branch main\nWhat’s your situation? - Renaming an existing branch (e.g., master → main)? - Setting default for future repos? - Changing what branch GitHub/GitLab shows first?\n\n\nid: chatcmpl-3bd3799d-90a2-4bc4-8d7d-506ff745a1e7\nmodel: claude-sonnet-4-5-20250929\nfinish_reason: stop\nusage: Usage(completion_tokens=231, prompt_tokens=862, total_tokens=1093, completion_tokens_details=None, prompt_tokens_details=PromptTokensDetailsWrapper(audio_tokens=None, cached_tokens=0, text_tokens=None, image_tokens=None, cache_creation_tokens=0, cache_creation_token_details=CacheCreationTokenDetails(ephemeral_5m_input_tokens=0, ephemeral_1h_input_tokens=0)), cache_creation_input_tokens=0, cache_read_input_tokens=0)",
+    "crumbs": [
+      "core"
+    ]
+  },
+  {
+    "objectID": "core.html#summary-of-findings",
+    "href": "core.html#summary-of-findings",
+    "title": "core",
+    "section": "Summary of Findings",
+    "text": "Summary of Findings\nI successfully viewed the settings.ini file for the bash_buddy project. Here are the key details:\n\nProject Information:\n\nName: bash_buddy\nVersion: 0.0.1\nDescription: A buddy for your terminal\nLicense: Apache 2.0\nMinimum Python: 3.9\n\n\n\nAuthor Details:\n\nAuthor: Solveit\nGitHub User: lvchengbo\nEmail: nobody@fast.ai\n\n\n\nProject Structure:\n\nLibrary path: bash_buddy\nNotebooks path: nbs\nDocumentation path: _docs\nRepository: https://github.com/lvchengbo/bash_buddy\n\n\n\nDependencies:\n\nRequirements: fastcore, lisette\n\n\n\nConsole Scripts:\n\nCommand: bbuddy → executes bash_buddy.core:main\n\n\n\nConfiguration:\n\nUses nbdev for development\nBlack formatting is disabled\nDocumentation hosted on GitHub Pages\nPyPI status: 3 (Alpha)\n\nThe file appears to be a complete nbdev configuration file for a Python terminal utility project. No further work is needed unless you want to explore other files in the project or have specific questions about the configuration.\n\n\nid: chatcmpl-b4a86918-cd5f-415d-977c-8eb861039173\nmodel: claude-sonnet-4-5-20250929\nfinish_reason: stop\nusage: Usage(completion_tokens=292, prompt_tokens=1554, total_tokens=1846, completion_tokens_details=None, prompt_tokens_details=PromptTokensDetailsWrapper(audio_tokens=None, cached_tokens=0, text_tokens=None, image_tokens=None, cache_creation_tokens=0, cache_creation_token_details=CacheCreationTokenDetails(ephemeral_5m_input_tokens=0, ephemeral_1h_input_tokens=0)), cache_creation_input_tokens=0, cache_read_input_tokens=0)",
+    "crumbs": [
+      "core"
+    ]
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "bash_buddy",
+    "section": "",
+    "text": "This file will become your README and also the index of your documentation.",
+    "crumbs": [
+      "bash_buddy"
+    ]
+  },
+  {
+    "objectID": "index.html#developer-guide",
+    "href": "index.html#developer-guide",
+    "title": "bash_buddy",
+    "section": "Developer Guide",
+    "text": "Developer Guide\nIf you are new to using nbdev here are some useful pointers to get you started.\n\nInstall bash_buddy in Development mode\n# make sure bash_buddy package is installed in development mode\n$ pip install -e .\n\n# make changes under nbs/ directory\n# ...\n\n# compile to have changes apply to bash_buddy\n$ nbdev_prepare",
+    "crumbs": [
+      "bash_buddy"
+    ]
+  },
+  {
+    "objectID": "index.html#usage",
+    "href": "index.html#usage",
+    "title": "bash_buddy",
+    "section": "Usage",
+    "text": "Usage\n\nInstallation\nInstall latest from the GitHub repository:\n$ pip install git+https://github.com/lvchengbo/bash_buddy.git\nor from conda\n$ conda install -c lvchengbo bash_buddy\nor from pypi\n$ pip install bash_buddy\n\n\nDocumentation\nDocumentation can be found hosted on this GitHub repository’s pages. Additionally you can find package manager specific guidelines on conda and pypi respectively.",
+    "crumbs": [
+      "bash_buddy"
+    ]
+  },
+  {
+    "objectID": "index.html#how-to-use",
+    "href": "index.html#how-to-use",
+    "title": "bash_buddy",
+    "section": "How to use",
+    "text": "How to use\nFill me in please! Don’t forget code examples:\n\n1+1\n\n2",
+    "crumbs": [
+      "bash_buddy"
+    ]
+  }
+]
