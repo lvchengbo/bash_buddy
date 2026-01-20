@@ -1,0 +1,9 @@
+project:
+  output-dir: _docs
+
+website:
+  title: "bash_buddy"
+  site-url: "https://lvchengbo.github.io/bash_buddy"
+  description: "A buddy for your terminal"
+  repo-branch: main
+  repo-url: "https://github.com/lvchengbo/bash_buddy"
